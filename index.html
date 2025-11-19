@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dan's Time | Nikor Dan</title>
+    <style>
+        /* --- 核心变量 (科技美学版 - 最终定稿) --- */
+        :root {
+            /* 字体 */
+            --font-main: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            --font-mono: 'JetBrains Mono', 'Consolas', monospace; /* 极客字体 */
+            
+            /* 白天模式：工程蓝图风 */
+            --bg-color: #f7f9fb; 
+            --nav-bg: rgba(247, 249, 251, 0.85);
+            --text-primary: #1d1d1f;
+            --text-secondary: #86868b;
+            --accent-color: #0071e3; /* 科技蓝 */
+            
+            /* 背景纹理 - 白天 */
+            --bg-pattern: 
+                radial-gradient(circle at 50% -20%, rgba(0, 113, 227, 0.08) 0%, transparent 40%),
+                linear-gradient(rgba(0, 0, 0, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 0, 0, 0.03) 1px, transparent 1px);
+            
+            --card-overlay: linear-gradient(to bottom, rgba(0,0,0,0) 0%, rgba(0,0,0,0.2) 50%, rgba(0,0,0,0.8) 100%);
+        }
+
+        [data-theme="dark"] {
+            /* 黑夜模式：赛博终端风 */
+            --bg-color: #0a0a0a; 
+            --nav-bg: rgba(10, 10, 10, 0.85);
+            --text-primary: #f5f5f7;
+            --text-secondary: #a1a1a6;
+            --accent-color: #2997ff;
+            
+            /* 背景纹理 - 黑夜 */
+            --bg-pattern: 
+                radial-gradient(circle at 50% -20%, rgba(41, 151, 255, 0.15) 0%, transparent 50%),
+                linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+            
+            --card-overlay: linear-gradient(to bottom, rgba(0,0,0,0) 0%, rgba(0,0,0,0.4) 50%, rgba(0,0,0,0.9) 100%);
+        }
+
+        /* --- 全局重置 --- */
+        * { margin: 0; padding: 0; box-sizing: border-box; transition: color 0.3s, border-color 0.3s, background-color 0.3s, transform 0.3s; }
+        
+        body {
+            background-color: var(--bg-color);
+            background-image: var(--bg-pattern);
+            background-size: 100% 100%, 40px 40px, 40px 40px;
+            background-attachment: fixed;
+            color: var(--text-primary);
+            font-family: var(--font-main);
+            -webkit-font-smoothing: antialiased;
+            overflow-x: hidden;
+        }
+
+        /* --- 导航栏 --- */
+        header {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            padding: 15px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--nav-bg);
+            backdrop-filter: blur(20px);
+            z-index: 1000;
+            border-bottom: 1px solid rgba(128,128,128,0.05);
+        }
+
+        .logo {
+            font-family: var(--font-mono);
+            font-size: 1.1rem;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .logo::before {
+            content: '';
+            display: block;
+            width: 10px;
+            height: 10px;
+            background: var(--accent-color);
+            border-radius: 50%;
+        }
+
+        .theme-toggle {
+            background: rgba(128,128,128,0.1);
+            border: none;
+            color: var(--text-primary);
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            font-weight: 500;
+        }
+        .theme-toggle:hover { background: rgba(128,128,128,0.2); }
+
+        /* --- Hero 区域 (Slogan 已更新) --- */
+        .hero {
+            height: 55vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 0 5%;
+            max-width: 1600px;
+            margin: 0 auto;
+            margin-top: 60px;
+            position: relative;
+        }
+        
+        .hero::after {
+            content: '';
+            position: absolute;
+            left: 5%;
+            bottom: 0;
+            width: 50px;
+            height: 4px;
+            background: var(--accent-color);
+        }
+
+        .hero h1 {
+            font-size: clamp(2.5rem, 5vw, 5rem);
+            font-weight: 700;
+            line-height: 1.1;
+            margin-bottom: 25px;
+            letter-spacing: -1px;
+        }
+        .hero p {
+            font-size: 1.1rem;
+            color: var(--text-secondary);
+            max-width: 500px;
+            font-family: var(--font-mono);
+            border-left: 2px solid rgba(128,128,128,0.3);
+            padding-left: 15px;
+        }
+
+        /* --- 展示橱窗 --- */
+        .showcase-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 25px;
+            padding: 0 5% 100px 5%;
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        .grid-item {
+            position: relative;
+            height: 450px;
+            border-radius: 24px;
+            overflow: hidden;
+            cursor: pointer;
+            background-color: var(--text-secondary);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .bg-img {
+            width: 100%;
+            height: 100%;
+            background-size: cover;
+            background-position: center;
+            transition: transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+
+        /* 背景图渐变模拟 */
+     /* --- 这里的路径就是指向你 images 文件夹里的图片 --- */
+
+/* 1. 摄影板块背景 */
+.bg-photo { background-image: url('images/cover-photo.jpg'); }
+
+/* 2. 投资板块背景 */
+.bg-invest { background-image: url('images/cover-invest.jpg'); }
+
+/* 3. AI 板块背景 */
+.bg-ai { background-image: url('images/cover-ai.jpg'); }
+
+/* 4. 阅读板块背景 */
+.bg-read { background-image: url('images/cover-read.jpg'); }
+
+        .grid-item:hover .bg-img { transform: scale(1.1); }
+        .grid-item:hover { box-shadow: 0 30px 60px rgba(0,0,0,0.15); }
+
+        .content-overlay {
+            position: absolute;
+            inset: 0;
+            background: var(--card-overlay);
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            color: white;
+        }
+
+        .tag {
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+            background: rgba(255,255,255,0.2);
+            backdrop-filter: blur(5px);
+            padding: 4px 10px;
+            border-radius: 4px;
+            align-self: flex-start;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+        }
+
+        .content-overlay h2 { font-size: 2.2rem; font-weight: 600; margin-bottom: 5px; }
+        .content-overlay p { font-size: 0.95rem; opacity: 0.8; }
+
+        /* --- 子页面设计 --- */
+        .page-view {
+            display: none;
+            padding: 120px 5% 60px;
+            max-width: 1600px;
+            margin: 0 auto;
+            animation: fadeIn 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+        .page-view.active { display: block; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .sub-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            margin-bottom: 50px;
+            border-bottom: 1px solid rgba(128,128,128,0.2);
+            padding-bottom: 30px;
+        }
+
+        .sub-title span {
+            font-family: var(--font-mono);
+            color: var(--accent-color);
+            font-size: 0.9rem;
+            display: block;
+            margin-bottom: 10px;
+        }
+        .sub-title h1 { font-size: 3rem; line-height: 1; }
+
+        .action-area { text-align: right; }
+        
+        .btn-close {
+            display: inline-block;
+            padding: 10px 24px;
+            border: 1px solid var(--text-primary);
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: 500;
+            margin-bottom: 15px;
+        }
+        .btn-close:hover {
+            background: var(--text-primary);
+            color: var(--bg-color);
+        }
+
+        .upload-link {
+            display: block;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            text-decoration: none;
+            cursor: pointer;
+        }
+        .upload-link:hover { color: var(--accent-color); text-decoration: underline; }
+
+        /* 内容三栏布局 */
+        .content-grid {
+            display: grid;
+            grid-template-columns: 1fr 2fr 1fr;
+            gap: 30px;
+            height: 600px;
+        }
+
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        [data-theme="dark"] .glass-panel {
+            background: rgba(30, 30, 30, 0.5);
+            border-color: rgba(255, 255, 255, 0.1);
+        }
+
+        .glass-panel.main {
+            border: 2px solid var(--accent-color);
+            box-shadow: 0 0 30px rgba(0, 113, 227, 0.1);
+        }
+
+        .panel-label {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            font-family: var(--font-mono);
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        @media (max-width: 900px) {
+            .showcase-grid { grid-template-columns: 1fr; }
+            .content-grid { grid-template-columns: 1fr; grid-template-rows: auto 400px auto; height: auto; }
+            .hero h1 { font-size: 3rem; }
+        }
+
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo" onclick="goHome()">DAN'S TIME</div>
+        <button class="theme-toggle" onclick="toggleTheme()">🌗 Mode</button>
+    </header>
+
+    <main>
+        <div id="home-view">
+            <section class="hero">
+                <h1>Creating the Future,<br>Capturing the Moment.</h1>
+                <p>> System Online: Nikor Dan's Personal Hub_</p>
+            </section>
+
+            <section class="showcase-grid">
+                <div class="grid-item" onclick="openPage('photography')">
+                    <div class="bg-img bg-photo"></div>
+                    <div class="content-overlay">
+                        <span class="tag">Gallery</span>
+                        <h2>Photography</h2>
+                        <p>Street & Landscape Collection</p>
+                    </div>
+                </div>
+
+                <div class="grid-item" onclick="openPage('investment')">
+                    <div class="bg-img bg-invest"></div>
+                    <div class="content-overlay">
+                        <span class="tag">Finance</span>
+                        <h2>Investment</h2>
+                        <p>Market Analysis & Records</p>
+                    </div>
+                </div>
+
+                <div class="grid-item" onclick="openPage('ai')">
+                    <div class="bg-img bg-ai"></div>
+                    <div class="content-overlay">
+                        <span class="tag">Tech</span>
+                        <h2>Artificial Intelligence</h2>
+                        <p>LLM Experiments & Prompts</p>
+                    </div>
+                </div>
+
+                <div class="grid-item" onclick="openPage('reading')">
+                    <div class="bg-img bg-read"></div>
+                    <div class="content-overlay">
+                        <span class="tag">Library</span>
+                        <h2>Reading</h2>
+                        <p>Books & Insights</p>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <input type="file" id="file-input" style="display: none;" onchange="handleFileSelect(this)">
+
+        <div id="photography-view" class="page-view">
+            <div class="sub-header">
+                <div class="sub-title">
+                    <span>01 / VISUALS</span>
+                    <h1>Photography</h1>
+                </div>
+                <div class="action-area">
+                    <div class="btn-close" onclick="goHome()">Close View</div>
+                    <span class="upload-link" onclick="triggerUpload('摄影')">admin: upload_photo</span>
+                </div>
+            </div>
+            <div class="content-grid">
+                <div class="glass-panel"><span class="panel-label">PREV</span>Side View</div>
+                <div class="glass-panel main"><span class="panel-label">MAIN FOCUS</span>Featured Shot</div>
+                <div class="glass-panel"><span class="panel-label">NEXT</span>Side View</div>
+            </div>
+        </div>
+
+        <div id="investment-view" class="page-view">
+            <div class="sub-header">
+                <div class="sub-title">
+                    <span>02 / WEALTH</span>
+                    <h1>Investment</h1>
+                </div>
+                <div class="action-area">
+                    <div class="btn-close" onclick="goHome()">Close View</div>
+                    <span class="upload-link" onclick="triggerUpload('投资')">admin: upload_data</span>
+                </div>
+            </div>
+            <div class="content-grid">
+                <div class="glass-panel"><span class="panel-label">NEWS</span>Market News</div>
+                <div class="glass-panel main"><span class="panel-label">PORTFOLIO</span>Monthly Review</div>
+                <div class="glass-panel"><span class="panel-label">CRYPTO</span>Bitcoin Trend</div>
+            </div>
+        </div>
+
+        <div id="ai-view" class="page-view">
+            <div class="sub-header">
+                <div class="sub-title">
+                    <span>03 / FUTURE</span>
+                    <h1>A.I. Labs</h1>
+                </div>
+                <div class="action-area">
+                    <div class="btn-close" onclick="goHome()">Close View</div>
+                    <span class="upload-link" onclick="triggerUpload('AI')">admin: upload_code</span>
+                </div>
+            </div>
+            <div class="content-grid">
+                <div class="glass-panel"><span class="panel-label">TOOLS</span>Python Scripts</div>
+                <div class="glass-panel main"><span class="panel-label">MODEL</span>Fine-tuning Logs</div>
+                <div class="glass-panel"><span class="panel-label">PAPERS</span>Arxiv Feed</div>
+            </div>
+        </div>
+
+        <div id="reading-view" class="page-view">
+            <div class="sub-header">
+                <div class="sub-title">
+                    <span>04 / MIND</span>
+                    <h1>Reading</h1>
+                </div>
+                <div class="action-area">
+                    <div class="btn-close" onclick="goHome()">Close View</div>
+                    <span class="upload-link" onclick="triggerUpload('阅读')">admin: upload_note</span>
+                </div>
+            </div>
+            <div class="content-grid">
+                <div class="glass-panel"><span class="panel-label">HISTORY</span>2023 List</div>
+                <div class="glass-panel main"><span class="panel-label">CURRENT</span>Deep Work</div>
+                <div class="glass-panel"><span class="panel-label">WISHLIST</span>Amazon Cart</div>
+            </div>
+        </div>
+
+    </main>
+
+    <script>
+        function toggleTheme() {
+            const html = document.documentElement;
+            html.setAttribute('data-theme', html.getAttribute('data-theme') === 'light' ? 'dark' : 'light');
+        }
+
+        function goHome() {
+            window.scrollTo(0, 0);
+            document.querySelectorAll('.page-view').forEach(el => {
+                el.classList.remove('active');
+                setTimeout(() => el.style.display = 'none', 500);
+            });
+            document.getElementById('home-view').style.display = 'block';
+            // 重置 Hero 动画
+            const hero = document.querySelector('.hero');
+            hero.style.opacity = '0';
+            setTimeout(() => hero.style.opacity = '1', 50);
+        }
+
+        function openPage(pageId) {
+            window.scrollTo(0, 0);
+            document.getElementById('home-view').style.display = 'none';
+            const target = document.getElementById(pageId + '-view');
+            target.style.display = 'block';
+            setTimeout(() => target.classList.add('active'), 10);
+        }
+
+        let currentCategory = '';
+        function triggerUpload(category) {
+            currentCategory = category;
+            document.getElementById('file-input').click();
+        }
+
+        function handleFileSelect(input) {
+            if (input.files[0]) {
+                alert(`> SYSTEM LOG:\n> File "${input.files[0].name}" uploaded to [${currentCategory}] database.`);
+                input.value = '';
+            }
+        }
+    </script>
+</body>
+</html>
